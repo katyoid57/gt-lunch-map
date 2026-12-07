@@ -788,6 +788,15 @@ h1{font-size:16px;margin:0}
   cursor:pointer;display:flex;align-items:center;gap:5px}
 @media (hover:hover){.fg-head:hover{color:var(--ink)}}
 .fg-head .chev{font-size:10px;transition:transform .15s ease}
+/* 見出しの行：左に開閉ボタン、右に「全選択／全解除」（地域・ジャンルのみ） */
+.fg-headrow{display:flex;align-items:center;gap:6px}
+.fg-headrow .fg-head{flex:1 1 auto;width:auto}
+.fg-bulk{display:flex;align-items:center;gap:2px;flex:0 0 auto;font-size:11px;color:var(--line)}
+.fg-bulk button{background:none;border:0;padding:1px 3px;font-size:11px;color:var(--muted);cursor:pointer;border-radius:4px}
+@media (hover:hover){.fg-bulk button:hover{color:var(--brand)}}
+.fg-bulk button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+/* 節を閉じたらチップが見えないので、一括ボタンも隠す */
+.filter-group.collapsed .fg-bulk{display:none}
 .filter-group.collapsed .fg-body{display:none}
 .filter-group.collapsed .fg-head .chev{transform:rotate(-90deg)}
 .fg-body{margin-top:7px}
@@ -1003,11 +1012,17 @@ table.data-tbl td.num,table.data-tbl th.num{text-align:right}
     </div>
 
     <div class="filter-group" id="fgArea">
-      <button class="fg-head" type="button"><span class="chev">▾</span>地域</button>
+      <div class="fg-headrow">
+        <button class="fg-head" type="button"><span class="chev">▾</span>地域</button>
+        <span class="fg-bulk"><button type="button" data-bulk="on" data-target="areaChips">全選択</button>｜<button type="button" data-bulk="off" data-target="areaChips">全解除</button></span>
+      </div>
       <div class="fg-body chips" id="areaChips"></div>
     </div>
     <div class="filter-group" id="fgGenre">
-      <button class="fg-head" type="button"><span class="chev">▾</span>ジャンル</button>
+      <div class="fg-headrow">
+        <button class="fg-head" type="button"><span class="chev">▾</span>ジャンル</button>
+        <span class="fg-bulk"><button type="button" data-bulk="on" data-target="genreChips">全選択</button>｜<button type="button" data-bulk="off" data-target="genreChips">全解除</button></span>
+      </div>
       <div class="fg-body chips" id="genreChips"></div>
     </div>
     <div class="filter-group" id="fgVisit">
@@ -4954,7 +4969,14 @@ document.querySelectorAll("#visitRadios input").forEach(el => el.addEventListene
 searchEl.addEventListener("input", render);
 
 /* フィルタ群（節）の折りたたみ */
-document.querySelectorAll(".fg-head").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("collapsed")));
+document.querySelectorAll(".fg-head").forEach(h => h.addEventListener("click", () => h.closest(".filter-group").classList.toggle("collapsed")));
+
+/* 地域・ジャンルの「全選択／全解除」。チップはマップ切替で作り直されるので、押した時点の中身を対象にする */
+document.querySelectorAll(".fg-bulk button").forEach(b => b.addEventListener("click", () => {
+  const on = b.dataset.bulk === "on";
+  document.querySelectorAll("#" + b.dataset.target + " input").forEach(cb => { cb.checked = on; });
+  render();
+}));
 
 /* サイドバーごと左へ収納／展開（Notion/Linear 風）。地図のサイズが変わるので invalidateSize */
 const appEl = document.getElementById("app");
